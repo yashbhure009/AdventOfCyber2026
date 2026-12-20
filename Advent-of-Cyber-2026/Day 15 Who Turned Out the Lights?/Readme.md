@@ -1,234 +1,188 @@
-# 🎄 Advent of Cyber 2026 — Day 14: The Pickpocket
+# 🎄 Advent of Cyber 2026 — Day 15: Who Turned Out the Lights?
 
-*Blackout Week: see how an info stealer lifts saved browser passwords, and learn the habits that stop it cold.*
-
-| **Topics** | Malware Fundamentals · Info Stealers · Browser Password Storage · Password Managers · MFA · Safe Downloading |
-|:---|:---|
+> **Category:** Network Traffic Analysis / Wireshark  
+> **Difficulty:** Beginner  
+> **Tools:** Wireshark (GUI only — no terminal required)  
+> **Theme:** Blackout Week — following the GET Bandits through packet captures
 
 ---
 
 ## 📖 Overview
 
-It's **Blackout week** in Wareville. The GET Bandits, Echo and Techo, have cut the town's power, and McSkidy is working by generator light, picking through the tools the Bandits left behind.
+The lights are out across Wareville. The GET Bandits cut the power, believing the darkness hides them. It does not — McSkidy's SOC captured every packet in the final minutes before the blackout. Your job is to open that capture in Wireshark, filter out the noise, follow the attacker's conversation, and recover the trail back to their hideout.
 
-On one recovered machine she finds something small and unremarkable: a tiny program sitting quietly in the background, doing nothing visible or audible. It wasn't doing nothing, though — it had been lifting saved passwords out of people's web browsers, one machine at a time, all across town. That's how the Bandits strolled into every computer in Wareville as if they owned it.
-
-This room is about awareness, not code: what that program is, why it works, and the small set of habits that shut it down for good.
-
-### 🎯 Learning Objectives
-
-1. Understand what malware is, and the myths that let it succeed.
-2. Recognise the main types of malware and how they differ.
-3. See how an info stealer lifts the passwords saved in a web browser.
-4. Learn the everyday habits that stop it: a password manager, MFA, and careful downloads.
-5. Watch a safe stand-in info stealer at work, and see a password manager shut it down.
+This room teaches the core SOC analyst workflow: **filter → follow stream → read plaintext → spot a repeated signature**.
 
 ---
 
-## 🧰 Setup & Environment
+## 🎯 Learning Objectives
 
-| Component | Description |
-|:---|:---|
-| **Lab machine** | Pre-loaded Linux desktop, boots in a couple of minutes |
-| **Recovered tool** | A *safe stand-in* for the Bandits' info stealer, quarantined in `~/recovered-tool` |
-| **Practice data** | Made-up logins for fictional Wareville residents, stored in a local Chrome profile |
-| **Vault** | A real KeePassXC vault (`vault/vanfreezy.kdbx`) used to demonstrate the defence |
-
-> Nothing in this room touches a real browser or a real account. The tool only reads practice data pre-loaded on the lab machine — a museum exhibit behind glass, not a loaded weapon.
+- Explain what a packet is and what a packet capture contains
+- Open a capture in Wireshark and read the packet list
+- Use a display filter to cut a busy capture down to what matters
+- Follow a single conversation and read what was sent, including decoded credentials
+- Spot an attacker's signature repeated across many packets
 
 ---
 
-# 🔍 Investigation Walkthrough
+## 🖥️ Setup
 
-## 🦠 Step 1 — What Is Malware?
-
-**Malware** is short for **malicious software**: a program built to do something harmful to you, your computer, or your information, usually without you realising it's there. It's software like any other — the only difference is who it works for.
-
-### Myths Worth Clearing Up
-
-| Myth | Reality |
-|:---|:---|
-| "I'd know if my computer was infected." | The most successful malware is designed to stay hidden and keep everything looking normal. |
-| "It only happens on dodgy websites." | Ordinary downloads, email attachments, and ads on normal sites can all carry it. |
-| "Antivirus means I'm completely safe." | Antivirus is a safety net, not a force field. New malware outpaces any single tool. |
-| "It's only a problem for big companies." | Everyday accounts — passwords, bank logins — are valuable and often less protected. |
-
-### The Malware Family
-
-| Type | In plain English | Everyday analogy |
-|:---|:---|:---|
-| **Virus** | Hides inside a file or program, spreads when run | A cold spread by sharing things |
-| **Worm** | Spreads by itself across a network, no clicking needed | A weed that spreads on its own |
-| **Trojan** | Pretends to be something safe so you'll open it | A gift box with something nasty inside |
-| **Ransomware** | Locks your files and demands payment to unlock them | A burglar who changes your locks and charges for the key |
-| **Spyware / info stealer** | Quietly watches and steals your data | A pickpocket going through your pockets unnoticed |
-| **Adware** | Buries you in ads and tracks what you do | Junk mail that never stops |
-
-The tool McSkidy found is the fifth type — an **info stealer**, the one responsible for Wareville's blackout week.
+1. Click **Start Lab Machine** and wait for the full desktop to boot in Split View.
+2. On the desktop, open the `artefacts` folder. It contains:
+   - `training.pcapng` — a practice capture
+   - `blackout.pcapng` — the real capture from the night of the blackout
+3. Wireshark is pinned to the desktop. No installation or terminal is needed.
 
 ---
 
-## 🔐 Step 2 — Why Browser Passwords Are a Jackpot
+## 📦 Task 2: Network Traffic Fundamentals
 
-An info stealer can't do anything until someone runs it, so its whole job is getting a person to run it. The most common delivery methods:
+### Key Concepts
 
-- **"Free" paid software** — cracked games, activation tools, "unlocked" paid features.
-- **Fake downloads** — a lookalike site offering the installer you searched for, with a passenger inside.
-- **Malicious ads and search results** — attackers pay to place fake download links at the top of results.
-- **Email attachments and links** — the old classic.
+| Term | Meaning |
+|---|---|
+| **Packet** | A single "envelope" of data. Large transfers are split across many packets and reassembled at the destination. |
+| **IP address** | The "from" and "to" postal address on each packet (source IP and destination IP). |
+| **Protocol** | The shared language computers agree on (HTTP, DNS, TCP, etc.). Wireshark tags every packet with its protocol. |
+| **PCAP** | A packet capture — a raw recording of every packet that crossed the network during a time window. The network equivalent of CCTV footage. |
 
-**The chain:** download free software → it runs on your PC → it raids your browser for saved passwords → it phones home to the attacker → the attacker logs in to your accounts as you.
+### Why This Matters
 
-### Why the Browser Gives Everything Up
+If the GET Bandits told the Power Grid to switch off, that instruction **physically travelled across the network as one or more packets**. It is sitting in McSkidy's capture right now. We do not need to guess — we can read it directly.
 
-A browser's saved passwords are kept **encrypted**, but the key that unscrambles them lives on the **same machine**, because the browser needs it to autofill your logins. A program running as you can simply ask for that key the same way the browser does, and decrypt every saved password in a fraction of a second. No cracking, no guessing — to the computer, the info stealer looks exactly like you asking to see your own passwords.
+### Answers
 
-### Why a Password Manager Doesn't Give Up
-
-| | Browser password store | Password manager vault |
-|:---|:---|:---|
-| **Unlock key location** | Sitting right beside the encrypted file, on the machine | Only in the user's head — typed each time |
-| **Result if stolen** | File + key → instantly decrypted | Locked box, no key → useless to the thief |
-
-That's why the Bandits walked into every machine in Wareville: everyone had let their browser remember everything.
-
----
-
-## 🛡️ Step 3 — The Three Habits That Shut It Down
-
-1. **Use a password manager instead of your browser.** A dedicated app stores every password in a vault locked behind one strong master password that is never sitting unlocked on the machine. Clear browser-saved passwords afterwards so there's nothing left to steal.
-   - *Caveat:* malware already running as you can sometimes catch the master password as you type it — but it defeats the quiet file-grab that emptied Wareville's browsers.
-2. **Turn on MFA (multi-factor authentication / two-step verification).** Even with a stolen password, a second factor — an app code, a phone tap, a physical key — stops the login.
-   - *Caveat:* a stolen active session can occasionally bypass MFA — a reason to combine all three habits, not to skip it.
-3. **Be careful what you download.** Get software from the maker's own site or an official store. Skip "free" cracked versions entirely — that's the front door for info stealers. Treat ads, random links, and unexpected email attachments as guilty until proven innocent.
+| Question | Answer |
+|---|---|
+| What do we call a single "envelope" of data sent across a network? | **packet** |
+| What piece of information acts like the "from" and "to" address on that envelope? | **IP address** |
+| What is the name for a saved recording of network traffic? (Four-letter term) | **PCAP** |
 
 ---
 
-## 💻 Step 4 — Catch It in the Act
+## 🧪 Task 3: Practice with `training.pcapng`
 
-With the practice machine ready, I opened a terminal and moved into the quarantined tool's folder:
+Open `training.pcapng` in Wireshark.
 
-```bash
-cd ~/recovered-tool
-ls
+### Step 1: Filter to web traffic
+
+Type `http` in the display filter bar and press Enter. This hides all non-web noise and leaves only HTTP requests and responses.
+
+**Question:** Which display filter shows only web (website) traffic?  
+✅ **http**
+
+### Step 2: Read the packet list
+
+The packet list columns show Source, Destination, Protocol, Length, and Info. The **Destination** column tells you which computer a packet was sent to.
+
+**Question:** Which column tells us which computer a packet was sent to?  
+✅ **Destination**
+
+### Step 3: Follow the HTTP stream
+
+Right-click any HTTP packet → **Follow** → **HTTP Stream**. This reassembles the full conversation into readable text.
+
+In the response HTML, the page title appears:
+
+```html
+<title>welcome</title>
 ```
 
-```text
-peek-passwords.py  peek-passwords.sh
+**Question:** Using Follow HTTP Stream on the training file, what single word appears in the page title?  
+✅ **welcome**
+
+### Step 4: Read the decoded credentials
+
+The staff login page rejects one request and accepts the next. Look at the accepted request's headers:
+
+```http
+Authorization: Basic dG93bmhhbGw6Z2luZ2VyYnJlYWQ=
 ```
 
-`peek-passwords.sh` is the safe stand-in for the real info stealer; `peek-passwords.py` is its helper. Reading the Python source first makes clear this is the genuine technique, not a toy: it locates Chrome's `Login Data` SQLite database, copies it (so a running Chrome can't lock the process out), and runs the same key-derivation and AES decryption a real Linux info stealer would use.
+Wireshark decodes Basic auth automatically. The Base64 string decodes to `townhall:gingerbread`.
 
-```python
-DB  = os.path.expanduser("~/.config/google-chrome/Default/Login Data")
-KEY = PBKDF2(b"peanuts", b"saltysalt", dkLen=16, count=1, hmac_hash_module=SHA1)
-...
-rows = con.execute("SELECT origin_url, username_value, password_value FROM logins").fetchall()
-```
-
-### Running the Attack
-
-```bash
-./peek-passwords.sh
-```
-
-```text
-[*] Found 4 saved login(s) in this browser:
-
-  [+] https://mail.wareville.thm/
-      username: holly.evergreen
-      password: Winter2024!
-
-  [+] https://bank.wareville.thm/
-      username: e.scrooge
-      password: M0neyB4gs$
-
-  [+] https://shop.wareville.thm/
-      username: b.baubles
-      password: THM{y0ur_br0ws3r_sp1lls_secr3ts}
-
-  [+] https://forum.wareville.thm/
-      username: echo
-      password: h0hoho2024
-```
-
-In a couple of seconds, every browser-saved login on the machine was printed in plain text — no locked vault, no master password, nothing standing in its way. One resident's "password" field even held this room's flag. Notably, `echo` turning up as a logged-in forum user is a small nod to who has been behind all of this.
-
-### Running It Against a Defended Account
-
-One resident, **Van Freezy**, kept her bank login in a password manager instead of her browser:
-
-```bash
-./peek-passwords.sh --target vault
-```
-
-```text
-[*] Trying to steal from the password-manager vault: /home/ubuntu/vault/vanfreezy.kdbx
-[!] The vault is LOCKED.
-[!] It needs a master password that is NOT stored on this machine.
-[!] Nothing was stolen.
-```
-
-The same tool, pointed at the same machine, came away with **nothing**. The vault's master password lives only in Van Freezy's head — it was never on the machine for the stealer to read.
+**Question:** What credentials does the accepted request use to log in?  
+✅ **townhall:gingerbread**
 
 ---
 
-## 🚩 Flags & Answers
+## 🔍 Task 4: The Real Incident — `blackout.pcapng`
 
-| # | Question | Answer |
-|:--|:---|:---|
-| 1 | What two words is "malware" short for? | `malicious software` |
-| 2 | Which type pretends to be something safe so you'll open it? | `Trojan` |
-| 3 | Which type quietly watches and steals your data? (one word) | `Spyware` |
-| 4 | What should you use instead of your browser to store passwords? (two words) | `password manager` |
-| 5 | Name of the "second step" habit (two words or abbreviation) | `Multi-Factor Authentication` / `MFA` |
-| 6 | The unlock key sits on the same `[ ? ]` as the passwords | `machine` |
-| 7 | Is a cracked copy of expensive software safe? | `Nay` |
-| 8 | What did pointing the tool at the vault manage to steal? (one word) | `Nothing` |
-| 🏁 | Flag hidden among the stolen logins | `THM{y0ur_br0ws3r_sp1lls_secr3ts}` |
+Open `blackout.pcapng` and apply the same `http` filter. The attacker's traffic stands out because their User-Agent does not pretend to be a browser.
+
+### Step 1: Identify the attacker's signature
+
+Filter for `http` and scan the Info column. The attacker's requests use a custom User-Agent:
+
+```http
+User-Agent: GET-Bandits/1.0
+```
+
+**Question:** What User-Agent is the attacker using on their requests?  
+✅ **GET-Bandits/1.0**
+
+### Step 2: Find the power-cut request
+
+Follow the attacker's stream. They send a `POST` request to the admin endpoint that cuts the grid:
+
+```http
+POST /admin/blackout HTTP/1.1
+```
+
+**Question:** What page did the attacker request to cut the power?  
+✅ **/admin/blackout**
+
+### Step 3: Read the admin credentials
+
+The `Authorization: Basic` header on the `/admin/blackout` request decodes to:
+
+```
+gridops:black0ut
+```
+
+**Question:** What credentials did the attacker use to log into the Wareville Power Grid admin page?  
+✅ **gridops:black0ut**
+
+### Step 4: Find the flag
+
+Follow the streams further. In the response to the `GET /checkin?id=6` request, the server returns JSON:
+
+```json
+{"flag":"THM{gr1d_g03s_d4rk_1n_w4r3v1ll3}","status":"ack"}
+```
+
+**Question:** Following the streams, what flag did you find?  
+✅ **THM{gr1d_g03s_d4rk_1n_w4r3v1ll3}**
 
 ---
 
-## 🔍 Analyst Perspective
+## 🧠 Key Takeaways
 
-### 1. Malware Doesn't Need to Look Dangerous
+**Attacker view:**
+- The attack did not exploit a vulnerability. The attacker used **valid credentials** (`gridops:black0ut`) and sent a single `POST /admin/blackout`.
+- The credentials travelled over **plaintext HTTP**. Basic auth is Base64 encoding, not encryption — anyone capturing the traffic can read it instantly.
+- The repeated signature is the **`GET-Bandits/1.0`** User-Agent. Pivoting on that single header isolates the entire attack chain.
 
-The most damaging tool in this story was a few lines of Python with no exploit, no payload delivery mechanism, and no persistence trick. It just read a file and a key that were both sitting right there.
-
-### 2. "Encrypted" Isn't the Same as "Protected"
-
-Data is only as safe as the thing guarding its key. If the key lives next to the data on the same machine, the encryption slows down nobody running code as that user.
-
-### 3. The Fix Is Behavioural, Not Technical
-
-No patch closes this hole, because it isn't a bug — it's how browsers are designed to work for convenience. The fix is a habit change: move secrets somewhere the key isn't co-located with the data.
-
-## 🏢 SOC / Home-User Perspective
-
-### 1. Treat "Free" as a Price Tag You Haven't Seen Yet
-
-If something valuable is handed over for free, the cost has usually moved somewhere invisible — often, it's the user's own data.
-
-### 2. Layer the Defences
-
-A password manager, MFA, and careful downloading each cover a gap the others don't. None of them is perfect alone (a keylogger can catch a master password; a stolen session can slip past MFA), but together they make an info stealer walk away empty-handed.
-
-### 3. Clean Up After Migrating
-
-Moving to a password manager only helps if the browser's old copies are deleted afterwards — otherwise the stealer still finds something to take.
+**Defender view:**
+- **Encrypt admin traffic with HTTPS/TLS.** Plaintext HTTP exposes credentials to anyone on the wire.
+- **Do not rely on obscurity.** A custom User-Agent is not stealth; it is a fingerprint.
+- **Capture before the lights go out.** McSkidy's SOC recorded the traffic before the blackout, which is why the trail exists at all.
+- **Filter, follow, read.** The core Wireshark workflow — display filter, Follow HTTP Stream, read decoded headers — is the same on day one and day one thousand.
 
 ---
 
-# 🎯 Final Takeaway
+## ✅ Final Answer Summary
 
-An info stealer is the pickpocket of malware: quiet, unglamorous, and devastating precisely because nobody notices it. It doesn't need to break encryption — it just asks for the key sitting in plain sight.
-
-The most important lessons from this challenge are:
-
-- Malware is software built to work against you, and the best of it is invisible.
-- Browser-saved passwords are decrypted with a key stored on the same machine — trivial for anything running as you to read.
-- A password manager keeps the only key in the user's head, not on the disk.
-- MFA and careful downloading each close a different door an info stealer relies on.
-- "Free" software, especially cracked or pirated, is one of the most common ways this malware spreads.
-
-> **There's no such thing as free software — only software where you haven't spotted the price yet.**
+| Task | Question | Answer |
+|---|---|---|
+| 2 | Single "envelope" of data | **packet** |
+| 2 | "From" and "to" address | **IP address** |
+| 2 | Saved recording of network traffic | **PCAP** |
+| 3 | Filter for web traffic only | **http** |
+| 3 | Column showing destination | **Destination** |
+| 3 | Page title in training capture | **welcome** |
+| 3 | Accepted login credentials | **townhall:gingerbread** |
+| 4 | Attacker User-Agent | **GET-Bandits/1.0** |
+| 4 | Page requested to cut power | **/admin/blackout** |
+| 4 | Admin credentials | **gridops:black0ut** |
+| 4 | Flag | **THM{gr1d_g03s_d4rk_1n_w4r3v1ll3}** |
