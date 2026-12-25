@@ -169,9 +169,45 @@ If you're reading this to learn rather than to CTF: **start at Day 01, read in o
 
 Every single file in this repo, one click away.
 
-**Daily Missions:** [01](Advent-of-Cyber-2026/Day%2001%20Whos%20Home/Readme.md) · [02](Advent-of-Cyber-2026/Day%2002%20Key%20Under%20The%20Mat/Readme.md) · [03](Advent-of-Cyber-2026/Day%2003%20Gone%20Phishing/Readme.md) · [04](Advent-of-Cyber-2026/Day%2004%20Home%20Alone/Readme.md) · [05](Advent-of-Cyber-2026/Day%2005%20Open%20House/Readme.md) · [06](Advent-of-Cyber-2026/Day%2006%20hLLM%20Alone/Readme.md) · [07](Advent-of-Cyber-2026/Day%2007%20Home%28Page%29%20Alone/Readme.md) · [08](Advent-of-Cyber-2026/Day%2008%20Behind%20Every%20Door/Readme.md) · [09](Advent-of-Cyber-2026/Day%2009%20Next%20Door%20Neighbour/Readme.md) · [10](Advent-of-Cyber-2026/Day%2010%20Let%20MySelf%20In/Readme.md) · [11](Advent-of-Cyber-2026/Day%2011%20Say%20The%20Magic%20Word/Readme.md) · [12](Advent-of-Cyber-2026/Day%2012%20Last%20Cookie%20Standing/Readme.md) · [13](Advent-of-Cyber-2026/Day%2013%20Neighbourhood%20Watch/Readme.md) · [14](Advent-of-Cyber-2026/Day%2014%20The%20PickPocket/Readme.md) · [15](Advent-of-Cyber-2026/Day%2015%20Who%20Turned%20Out%20the%20Lights%3F/Readme.md) · [16](Advent-of-Cyber-2026/Day%2016%20Footprints%20in%20the%20snow/Readme.md) · [17](Advent-of-Cyber-2026/Day%2017%20Unwrap%20The%20Evidence/Readme.md) · [18](Advent-of-Cyber-2026/Day%2018%20HomeMade/Readme.md) · [19](Advent-of-Cyber-2026/Day%2019%20Battle%20Plan/Readme.md) · [20](Advent-of-Cyber-2026/Day%2020%20Casing%20The%20Joint/Readme.md) · [21](Advent-of-Cyber-2026/Day%2021%20Top%20To%20The%20Stairs/Readme.md) · [22](Advent-of-Cyber-2026/Day%2022%20Booby-Trapped%20Invite/Readme.md) · [23](Advent-of-Cyber-2026/Day%2023%20IAM%20Home%20Alone/Readme.md) · [24](Advent-of-Cyber-2026/Day%2024%20Merry%20Christmas%2C%20Ya%20Filthy%20Animal/Readme.md)
+**Daily Missions:**
 
-**Side Quests:** [01](Advent-of-Cyber-2026%28SideQuests%29/SideQuest01.md) · [02](Advent-of-Cyber-2026%28SideQuests%29/SideQuest02.md) · [03 (bonus)](Advent-of-Cyber-2026%28SideQuests%29/SideQuest03.md) · [04](Advent-of-Cyber-2026%28SideQuests%29/SideQuest04.md) · [05](Advent-of-Cyber-2026%28SideQuests%29/SideQuest05.md) · [06](Advent-of-Cyber-2026%28SideQuests%29/SideQuest06.md) · [07](Advent-of-Cyber-2026%28SideQuests%29/SideQuest07.md) · [08](Advent-of-Cyber-2026%28SideQuests%29/SideQuest08.md) · [09](Advent-of-Cyber-2026%28SideQuests%29/SideQuest09.md) · [10](Advent-of-Cyber-2026%28SideQuests%29/SideQuest10.md)
+- [Day 01 — Who's Home?](Advent-of-Cyber-2026/Day%2001%20Whos%20Home/Readme.md)
+- [Day 02 — Key Under the Mat](Advent-of-Cyber-2026/Day%2002%20Key%20Under%20The%20Mat/Readme.md)
+- [Day 03 — Gone Phishing](Advent-of-Cyber-2026/Day%2003%20Gone%20Phishing/Readme.md)
+- [Day 04 — Home Alone](Advent-of-Cyber-2026/Day%2004%20Home%20Alone/Readme.md)
+- [Day 05 — Open House](Advent-of-Cyber-2026/Day%2005%20Open%20House/Readme.md)
+- [Day 06 — The Machine Behind the Message (hLLM Alone)](Advent-of-Cyber-2026/Day%2006%20hLLM%20Alone/Readme.md)
+- [Day 07 — Home (Page) Alone](Advent-of-Cyber-2026/Day%2007%20Home%28Page%29%20Alone/Readme.md)
+- [Day 08 — Behind Every Door](Advent-of-Cyber-2026/Day%2008%20Behind%20Every%20Door/Readme.md)
+- [Day 09 — One Number Away (Next Door Neighbour)](Advent-of-Cyber-2026/Day%2009%20Next%20Door%20Neighbour/Readme.md)
+- [Day 10 — Sneaking Past the Front Door (Let MySelf In)](Advent-of-Cyber-2026/Day%2010%20Let%20MySelf%20In/Readme.md)
+- [Day 11 — Say The Magic Words](Advent-of-Cyber-2026/Day%2011%20Say%20The%20Magic%20Word/Readme.md)
+- [Day 12 — Last Cookie Standing](Advent-of-Cyber-2026/Day%2012%20Last%20Cookie%20Standing/Readme.md)
+- [Day 13 — The Town Goes Dark (Neighbourhood Watch)](Advent-of-Cyber-2026/Day%2013%20Neighbourhood%20Watch/Readme.md)
+- [Day 14 — The Pickpocket](Advent-of-Cyber-2026/Day%2014%20The%20PickPocket/Readme.md)
+- [Day 15 — Who Turned Out the Lights?](Advent-of-Cyber-2026/Day%2015%20Who%20Turned%20Out%20the%20Lights%3F/Readme.md)
+- [Day 16 — Footprints in the Snow](Advent-of-Cyber-2026/Day%2016%20Footprints%20in%20the%20snow/Readme.md)
+- [Day 17 — Unwrap The Evidence](Advent-of-Cyber-2026/Day%2017%20Unwrap%20The%20Evidence/Readme.md)
+- [Day 18 — Homemade](Advent-of-Cyber-2026/Day%2018%20HomeMade/Readme.md)
+- [Day 19 — The Signed Brief (Battle Plan)](Advent-of-Cyber-2026/Day%2019%20Battle%20Plan/Readme.md)
+- [Day 20 — Casing the Joint](Advent-of-Cyber-2026/Day%2020%20Casing%20The%20Joint/Readme.md)
+- [Day 21 — Top To The Stairs](Advent-of-Cyber-2026/Day%2021%20Top%20To%20The%20Stairs/Readme.md)
+- [Day 22 — The Agent (Booby-Trapped Invite)](Advent-of-Cyber-2026/Day%2022%20Booby-Trapped%20Invite/Readme.md)
+- [Day 23 — IAM Home Alone](Advent-of-Cyber-2026/Day%2023%20IAM%20Home%20Alone/Readme.md)
+- [Day 24 — The Final Showdown (Merry Christmas, Ya Filthy Animal)](Advent-of-Cyber-2026/Day%2024%20Merry%20Christmas%2C%20Ya%20Filthy%20Animal/Readme.md)
+
+**Side Quests:**
+
+- [Side Quest 1 — The Unwinnable Game](Advent-of-Cyber-2026%28SideQuests%29/SideQuest01.md)
+- [Side Quest 2 — Box Office](Advent-of-Cyber-2026%28SideQuests%29/SideQuest02.md)
+- [Side Quest 3 (Bonus) — Doctor's Orders](Advent-of-Cyber-2026%28SideQuests%29/SideQuest03.md)
+- [Side Quest 4 — Hand-Me-Down](Advent-of-Cyber-2026%28SideQuests%29/SideQuest04.md)
+- [Side Quest 5 — Silent Night](Advent-of-Cyber-2026%28SideQuests%29/SideQuest05.md)
+- [Side Quest 6 — The Matryoshka](Advent-of-Cyber-2026%28SideQuests%29/SideQuest06.md)
+- [Side Quest 7 — Peak 404](Advent-of-Cyber-2026%28SideQuests%29/SideQuest07.md)
+- [Side Quest 8 — The Stream](Advent-of-Cyber-2026%28SideQuests%29/SideQuest08.md)
+- [Side Quest 9 — Dashing Through the CAN-mas](Advent-of-Cyber-2026%28SideQuests%29/SideQuest09.md)
+- [Side Quest 10 — The Scaling of Mt. Ransummit](Advent-of-Cyber-2026%28SideQuests%29/SideQuest10.md)
 
 **Profile:** [github.com/yashbhure009](https://github.com/yashbhure009) · [linkedin.com/in/yashbhure](https://linkedin.com/in/yashbhure) · [tryhackme.com/p/yashbhure0009](https://tryhackme.com/p/yashbhure0009)
 
