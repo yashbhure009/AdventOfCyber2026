@@ -1,8 +1,10 @@
 # 🎄❄️ Advent of Cyber 2026 — The Complete Wareville Chronicle ❄️🎄
 
+### By Yash Bhure
+
 > *Welcome to Wareville. The town is empty, the SOC hall runs on backup power, and somewhere out there the GET Bandits — Echo and Techo — are rewriting the rules of Christmas. This repo is the full trail: 24 days, 10 side quests, and one bonus clinic break-in, documented analyst-style from the first disabled account to the final root shell on the mountain.*
 
-**Author:** [yashbhure009](https://github.com/yashbhure009) · **Event:** TryHackMe Advent of Cyber 2026 · **Status:** ✅ Complete (24/24 days, 10/10 side quests, bonus room)
+**Author:** Yash Bhure ([yashbhure009](https://github.com/yashbhure009)) · **Event:** TryHackMe Advent of Cyber 2026 · **Status:** ✅ Complete (24/24 days, 10/10 side quests, bonus room)
 
 ---
 
@@ -214,3 +216,5 @@ Every single file in this repo, one click away.
 ---
 
 *That's a wrap on Wareville. 24 days, 10 side quests, 1 bonus clinic break-in, one rogue pentester, and a whole lot of `THM{...}` flags. Happy holidays — and watch out for the GET Bandits. 🎄*
+
+**— By Yash Bhure**
